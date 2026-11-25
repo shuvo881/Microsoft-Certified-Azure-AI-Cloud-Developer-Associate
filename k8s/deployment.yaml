@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aca-ai
+  namespace: default
+  labels:
+    app: aca-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aca-ai
+  template:
+    metadata:
+      labels:
+        app: aca-ai
+    spec:
+      # Pulls the private image from Azure Container Registry (see secret.yaml).
+      imagePullSecrets:
+        - name: acr-secret
+
+      containers:
+        - name: aca-ai
+          image: acr012.azurecr.io/inference-api:v1.0.0
+          ports:
+            - name: http
+              containerPort: 8000
+
+          # Plain config -> configmap.yaml
+          envFrom:
+            - configMapRef:
+                name: aca-ai-config
+
+          # Sensitive config -> secret.yaml
+          env:
+            - name: EMBEDDINGS_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: embeddings-secrets
+                  key: embeddings-api-key
+
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi

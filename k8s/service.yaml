@@ -1,0 +1,17 @@
+# Exposes aca-ai externally via an Azure Load Balancer (public IP).
+apiVersion: v1
+kind: Service
+metadata:
+  name: aca-ai-service
+  namespace: default
+  labels:
+    app: aca-ai
+spec:
+  type: LoadBalancer
+  selector:
+    app: aca-ai            # Routes traffic to Pods labeled app=aca-ai
+  ports:
+    - name: http
+      protocol: TCP        # Must be TCP/UDP/SCTP ("HTTP" is not valid)
+      port: 80             # External port clients connect to
+      targetPort: http     # Named port "http" (8000) in the container
